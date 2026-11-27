@@ -1,0 +1,18 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      OPENSCAD_IMAGE: openscad/openscad:dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull OpenSCAD
+        run: docker pull "$OPENSCAD_IMAGE"
+      - name: Evaluate all parts with hard warnings
+        run: |
+          make lint OPENSCAD="docker run --rm -u $(id -u):$(id -g) -v $PWD:/work -w /work $OPENSCAD_IMAGE openscad"

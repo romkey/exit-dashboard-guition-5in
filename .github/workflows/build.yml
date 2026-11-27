@@ -1,0 +1,26 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # dev snapshot: Manifold backend and colored 3MF export
+      OPENSCAD_IMAGE: openscad/openscad:dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull OpenSCAD
+        run: docker pull "$OPENSCAD_IMAGE"
+      - name: Render STLs and colored 3MFs
+        run: |
+          make -B all OPENSCAD="docker run --rm -u $(id -u):$(id -g) -v $PWD:/work -w /work $OPENSCAD_IMAGE openscad"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exit-dashboard-case
+          path: |
+            stl/
+            3mf/
+          if-no-files-found: error
