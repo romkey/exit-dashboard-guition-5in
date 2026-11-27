@@ -248,7 +248,8 @@ module tub_internals() {
   }
 
   // wall keyhole blocks
-  for (sx = [-1, 1]) translate([sx * keyhole_x - 8, keyhole_y - 7, 0]) cube([16, 24, back_t + 5]);
+  // (tall enough to cover the pocket's pointed roof, see tub_cuts)
+  for (sx = [-1, 1]) translate([sx * keyhole_x - 8, keyhole_y - 7, 0]) cube([16, 24, back_t + 7.5]);
 
   // zip tie posts for cable strain relief beside the USB exit
   for (sx = [-1, 1]) translate([sx * 9 - 1.5, wall + 4, 0]) cube([3, 4, tub_d - 6]);
@@ -277,13 +278,16 @@ module display_guides() {
 }
 
 // vertical rib centered on a guide face, standing (disp_gap + crush) proud of
-// it over the display's depth, pointed at the top as a lead-in
+// it over the display's depth, pointed at the top as a lead-in and coned at
+// the bottom so it grows out of the guide at 45° instead of starting in midair
 module crush_rib(p) {
   r = disp_gap + crush;
-  translate([p[0], p[1], disp_z0]) {
-    cylinder(r = r, h = tub_d - 0.2 - disp_z0 - 1.5, $fn = 16);
-    translate([0, 0, tub_d - 0.2 - disp_z0 - 1.5]) cylinder(r1 = r, r2 = 0.05, h = 1.5, $fn = 16);
-  }
+  top = tub_d - 0.2;
+  translate([p[0], p[1], 0]) hull() {
+      translate([0, 0, disp_z0 - r]) cylinder(r = 0.01, h = 0.01, $fn = 4);
+      translate([0, 0, disp_z0]) cylinder(r = r, h = top - disp_z0 - 1.5, $fn = 16);
+      translate([0, 0, top - 0.01]) cylinder(r = 0.05, h = 0.01, $fn = 4);
+    }
 }
 
 // Spring finger: a pillar, then a thin leaf rising at 45° (prints without
@@ -300,10 +304,11 @@ module display_spring(x, y_tip, dir) {
           translate([yb, zb]) circle(d = spring_t, $fn = 16);
           translate([y_tip, zc]) circle(d = spring_t, $fn = 16);
         }
-        // teardrop nub (the point underneath keeps it printable)
+        // teardrop nub: the sharp point underneath keeps it printable
+        // without supports (no flat ceiling anywhere)
         hull() {
           translate([y_tip, zc]) circle(d = 3, $fn = 24);
-          translate([y_tip, zc - 2.1]) square(0.1, center = true);
+          polygon([[y_tip - 0.5, zc - 1.6], [y_tip + 0.5, zc - 1.6], [y_tip, zc - 2.15]]);
         }
       }
 }
@@ -337,14 +342,23 @@ module tub_cuts() {
       translate([0, 0, -eps]) cylinder(d = keyhole_head_d, h = back_t + 2);
       translate([-keyhole_shank_d / 2, 0, -eps]) cube([keyhole_shank_d, 9, back_t + eps]);
       translate([0, 9, -eps]) cylinder(d = keyhole_shank_d, h = back_t + eps);
-      hull() for (y = [0, 9]) translate([0, y, back_t - 1]) cylinder(d = keyhole_head_d, h = 3);
+      // pocket for the screw head, 3 mm tall, with a 45° pointed roof so it
+      // prints without supports
+      hull() for (y = [0, 9]) translate([0, y, back_t - 1]) {
+          cylinder(d = keyhole_head_d, h = 3);
+          translate([0, 0, 3 - eps]) cylinder(d1 = keyhole_head_d, d2 = 0.02, h = keyhole_head_d / 2);
+        }
     }
 
   // unnecessary side grills
   for (sx = [-1, 1], i = [0:13]) {
     y = 58 + i * 6;
-    translate([sx * (case_w / 2 - wall / 2), y, 9]) hull() for (z = [0, tub_d - 17])
+    // slot through the side wall with a 45° pointed top (no flat ceiling)
+    translate([sx * (case_w / 2 - wall / 2), y, 9]) hull() {
+        for (z = [0, tub_d - 17])
           translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = 2.4, h = wall + 2, center = true);
+        translate([0, 0, tub_d - 17 + 1.2 * sqrt(2)]) cube([wall + 2, 0.01, 0.01], center = true);
+      }
   }
 }
 

@@ -74,7 +74,7 @@ The narrow and slim variants' files have the same names, in `3mf/narrow/`, `stl/
 
 For a single-color printer, print `tub.stl` and `bezel.stl` and skip the trim. The lens slot is then left open, so print `lens.stl` on its own and glue it in.
 
-Neither piece needs supports.
+Neither piece needs supports, so leave support generation off. Every overhang is 45° or steeper, including the spring fingers, crush ribs, keyhole pockets and grill slots, and nothing starts in midair.
 
 ## Hardware
 
