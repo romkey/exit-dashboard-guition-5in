@@ -188,8 +188,11 @@ led_pcb_x0 = min(led_local_to_x(0), led_local_to_x(led_pcb_len));
 lens_cx = led_local_to_x(led_mid);      // lens is always centered on the LEDs
 led_conn_cx = led_local_to_x(led_conn_x);
 
+// narrow: the off-center lens rim reaches x = 52, so the top screws move out
+// into the corners to keep their countersinks clear of it
+bezel_screw_top_x = narrow ? case_w / 2 - 8 : case_w / 2 - 14;
 bezel_screws = [for (s = [-1, 1]) [s * (case_w / 2 - 10), 9],
-                for (s = [-1, 1]) [s * (case_w / 2 - 14), 186.5]];
+                for (s = [-1, 1]) [s * bezel_screw_top_x, 186.5]];
 stripes_low = [13.5, 17.5, 21.5];
 stripes_high = [led_y - rib_pitch, led_y, led_y + rib_pitch];
 

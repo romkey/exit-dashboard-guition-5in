@@ -1,7 +1,8 @@
-# make          STLs (one per color) and colored 3MFs (one per printed piece) for every variant:
+# make          STLs (one per color) and colored 3MFs (one per printed piece, one part
+#               per color) for every variant:
 #                 standard (148 mm, exit-poll LED bar)   stl/         3mf/
 #                 narrow   (120 mm, exit-poll LED bar)   stl/narrow/  3mf/narrow/
-#                 slim     (111 mm, lightr 10x54 bar)    stl/slim/    3mf/slim/
+#                 slim     (115 mm, lightr 10x54 bar)    stl/slim/    3mf/slim/
 # make lint     evaluate every part of every variant with warnings treated as errors
 #
 # Colored 3MFs need an OpenSCAD dev snapshot; 2024.10 and older write the
@@ -27,6 +28,10 @@ TMFS     := $(STD_TMFS) $(NAR_TMFS) $(SLM_TMFS)
 
 STL_CMD  = @mkdir -p $(@D); $(OPENSCAD) $(BACKEND) --hardwarnings --export-format binstl
 TMF_CMD  = @mkdir -p $(@D); $(OPENSCAD) $(BACKEND) --hardwarnings --enable=lazy-union
+# join the per-color objects into one multi-part object (core 3MF components)
+ASSEMBLE = @python3 tools/assemble_3mf.py $@ $* $(PARTS_$*)
+PARTS_tub   := tub tub_trim
+PARTS_bezel := bezel bezel_trim lens
 
 .PHONY: all stl 3mf lint clean
 .DELETE_ON_ERROR:
@@ -42,12 +47,15 @@ $(NAR_STLS): stl/narrow/%.stl: $(SRC)
 $(SLM_STLS): stl/slim/%.stl: $(SRC)
 	$(STL_CMD) -D 'variant="slim"' -D 'part="$*"' -o $@ $<
 
-$(STD_TMFS): 3mf/%.3mf: $(SRC)
+$(STD_TMFS): 3mf/%.3mf: $(SRC) tools/assemble_3mf.py
 	$(TMF_CMD) -D 'variant="standard"' -D 'part="$*_multi"' -o $@ $<
-$(NAR_TMFS): 3mf/narrow/%.3mf: $(SRC)
+	$(ASSEMBLE)
+$(NAR_TMFS): 3mf/narrow/%.3mf: $(SRC) tools/assemble_3mf.py
 	$(TMF_CMD) -D 'variant="narrow"' -D 'part="$*_multi"' -o $@ $<
-$(SLM_TMFS): 3mf/slim/%.3mf: $(SRC)
+	$(ASSEMBLE)
+$(SLM_TMFS): 3mf/slim/%.3mf: $(SRC) tools/assemble_3mf.py
 	$(TMF_CMD) -D 'variant="slim"' -D 'part="$*_multi"' -o $@ $<
+	$(ASSEMBLE)
 
 lint:
 	@mkdir -p build

@@ -62,17 +62,15 @@ Each piece comes in two forms. Both work in any slicer:
 
 | File | What it is |
 |---|---|
-| [`3mf/tub.3mf`](3mf), [`3mf/bezel.3mf`](3mf) | the whole piece, with one object per color |
+| [`3mf/tub.3mf`](3mf), [`3mf/bezel.3mf`](3mf) | the whole piece: one object with one part per color |
 | [`stl/`](stl)`<piece>.stl`, `<piece>_trim.stl`, `lens.stl` | one STL per color, all in the same coordinate frame |
 
 The narrow and slim variants' files have the same names, in `3mf/narrow/`, `stl/narrow/`, `3mf/slim/` and `stl/slim/`.
 
 **Loading:**
 
-- **Bambu Studio / Orca Slicer:** open `tub.3mf` (or select a piece's STLs and drag them in together). When it asks whether to load the file as a single object with multiple parts, choose **Yes**. Then assign a filament to each part.
-- **PrusaSlicer:** select the piece's STLs and drag them in together. When it asks whether to treat them as one multi-part object, choose **Yes**. Then set the extruder for each part.
-
-If you choose No, the colors load as separate objects and won't print as one piece.
+- **3MF (any slicer):** open `bezel.3mf` or `tub.3mf`. It loads as one object, with parts named after their colors (`bezel`, `bezel_trim`, `lens`). Assign a filament to each part.
+- **STLs:** select a piece's STLs and drag them in together. When the slicer asks whether to load them as one object with multiple parts, choose **Yes**. If you choose No, the colors load as separate objects. The trim then looks like it's floating, and Bambu Studio warns about a "floating cantilever".
 
 For a single-color printer, print `tub.stl` and `bezel.stl` and skip the trim. The lens slot is then left open, so print `lens.stl` on its own and glue it in.
 
@@ -107,12 +105,14 @@ The LED bar dimensions (board outline, M2 hole positions, LED and connector posi
 
 ## Building
 
-You need OpenSCAD 2024.10 or newer (for the Manifold backend and `--enable=lazy-union`).
+You need OpenSCAD 2024.10 or newer (for the Manifold backend and `--enable=lazy-union`) and Python 3.
 
 ```sh
 make            # every variant: STLs into stl/, 3MFs into 3mf/ (narrow and slim in subfolders)
 make lint       # evaluate every part of every variant with --hardwarnings
 ```
+
+The 3MFs are built in two steps. OpenSCAD writes each color as a separate object (`--enable=lazy-union`). Then [`tools/assemble_3mf.py`](tools/assemble_3mf.py) (Python 3, standard library only) joins them into one object made of components. That's part of the core 3MF spec, so no slicer-specific data is written.
 
 OpenSCAD 2024.10 writes the 3MF pieces without their colors, which doesn't matter because you assign filaments in the slicer anyway. A development snapshot also writes the colors. CI uses one, and you can run it locally through Docker:
 
