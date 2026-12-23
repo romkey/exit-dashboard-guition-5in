@@ -43,7 +43,7 @@ The display isn't screwed to anything. The tub holds it in place:
 
 - **Corner guides** at the four corners locate it side to side and up and down, and the LED chamber wall is the top stop. Each leg is only 7 mm long (`guide_leg`), so the long edges are clear between the corners for the UART plug and its wires.
 - **Crush ribs** on every guide face reach 0.15 mm (`crush`) into the display's outline, so the edges are gripped with no play. If it's too tight to press in, lower `crush`. If it rattles, raise it.
-- **Four spring fingers** press the back of the display PCB 5 mm in from each corner, pushing the glass against the bezel. Each is a thin leaf rising at 45°, so it prints without supports, with a rounded nub that stands 1.5 mm (`spring_preload`) proud of the PCB's back face. Screwing the bezel on compresses them. PETG holds the spring force better over time than PLA. If the hold is too light or too firm, change `spring_preload` or `spring_t`.
+- **Four rigid posts** press the back of the display PCB 5 mm in from each corner, so the glass sits just under the bezel. Their tops stand 0.3 mm (`post_preload`) proud of where `disp_t` puts the PCB's back face, a little interference so the display can't rattle. If the bezel won't close flat, lower `post_preload`. If the display can move, raise it.
 
 | Standard tub | Narrow tub | Slim tub |
 |---|---|---|
@@ -74,7 +74,7 @@ The narrow and slim variants' files have the same names, in `3mf/narrow/`, `stl/
 
 For a single-color printer, print `tub.stl` and `bezel.stl` and skip the trim. The lens slot is then left open, so print `lens.stl` on its own and glue it in.
 
-Neither piece needs supports, so leave support generation off. Every overhang is 45° or steeper, including the spring fingers, crush ribs, keyhole pockets and grill slots, and nothing starts in midair.
+Neither piece needs supports, so leave support generation off. Every overhang is 45° or steeper, including the crush ribs, keyhole pockets and grill slots, and nothing starts in midair.
 
 ## Hardware
 
@@ -88,7 +88,7 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 1. Screw the LED bar, LEDs facing forward, onto the two standoffs in the top chamber. Its PCB sits at about the middle of the case's depth, about 12 mm behind the lens, which gives the light room to diffuse. The chamber is walled off, so LED light doesn't leak into the grills.
 2. Run the LED bar cable through the notch in the chamber wall below its JST connector (there's a mirrored notch on the other side, for when the bar is flipped) to the display's UART port.
 3. Plug in the USB-C cable, lay it down through the cavity behind the display, and drop it into the slot at the bottom center of the tub. Zip tie it to the two posts next to the slot.
-4. Press the display into the corner guides, glass facing forward, so the crush ribs grip its edges. The spring fingers behind it push it forward, and the bezel holds it snug. No screws go into the display.
+4. Press the display into the corner guides, glass facing forward, so the crush ribs grip its edges. The posts behind it hold it up against the bezel. No screws go into the display.
 5. Screw the bezel on. It closes the top of the cable slot.
 6. Hang the case on the keyholes. The cable exits from the bottom center and runs straight down.
 
@@ -96,7 +96,7 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 
 The display's mechanical drawing isn't published, so a few numbers are assumptions. They are all parameters at the top of `case.scad` and can be changed in the OpenSCAD Customizer.
 
-- **`disp_t`** (10 mm): distance from the front of the glass to the back face of the controller PCB, where the spring fingers press. The fingers stand `spring_preload` (1.5 mm) proud of that face, so they take up about ±1 mm of error. If yours is further off, change `disp_t`.
+- **`disp_t`** (10 mm): distance from the front of the glass to the back face of the controller PCB, where the support posts press. The posts are rigid, so this sets how snug the display is. Measure your module and set `disp_t` to match. `post_preload` (0.3 mm) then adds a little interference on top.
 - **`active_off_x` / `active_off_y`** (0): offset of the visible area from the center of the module outline. Measure it on your module, or the window will be off-center.
 - **Module outline** 134 × 80 mm and **active area** 108 × 64.8 mm come from vendor listings.
 - **`led_flip`**: set it if you mount the LED bar rotated 180°, with the JST connector on the right.

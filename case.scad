@@ -60,7 +60,7 @@ bezel_t = 3;
 // Module outline, portrait (short side across)
 disp_w = 80;
 disp_h = 134;
-// Front of glass to the back face of the controller PCB (where the spring fingers press)
+// Front of glass to the back face of the controller PCB (where the support posts press)
 disp_t = 10;
 // Visible (active) area, portrait
 active_w = 64.8;
@@ -74,14 +74,12 @@ active_off_y = 0;
 disp_gap = 0.5;
 
 /* [Display retention: no screws] */
-// Spring fingers press the back of the display PCB, holding the glass against the bezel.
-// How far the finger tips stand proud of the PCB's nominal back face (their travel)
-spring_preload = 1.5;
-// Finger thickness and width (thicker = stiffer). PETG or PLA.
-spring_t = 1.2;
-spring_w = 6;
-// Finger length (it rises at 45° so it prints without supports)
-spring_l = 16;
+// Four rigid posts press the back of the display PCB, holding the glass just
+// under the bezel. How far the post tops stand proud of the PCB's nominal back
+// face (disp_t sets that face): a little interference so the display can't
+// rattle. If the bezel won't close, lower it; if the display moves, raise it.
+post_preload = 0.3;
+post_d = 6;
 // Corner guides: length of each leg along the display edges. Kept short so the
 // long edges stay clear for the plug in the UART port.
 guide_leg = 7;
@@ -240,12 +238,10 @@ module tub_internals() {
 
   display_guides();
 
-  // spring fingers pressing the display PCB toward the bezel, 5 mm in from
-  // each corner, rising toward the corner
-  for (sx = [-1, 1]) {
-    display_spring(sx * (disp_w / 2 - 6), disp_y0 + 5, -1);
-    display_spring(sx * (disp_w / 2 - 6), disp_y0 + disp_h - 5, 1);
-  }
+  // display support posts, 5 mm in from each corner of the module, pressing
+  // the PCB so the glass sits just under the bezel
+  for (sx = [-1, 1], y = [disp_y0 + 5, disp_y0 + disp_h - 5])
+    translate([sx * (disp_w / 2 - 6), y, 0]) cylinder(d = post_d, h = disp_z0 + post_preload);
 
   // wall keyhole blocks
   // (tall enough to cover the pocket's pointed roof, see tub_cuts)
@@ -288,29 +284,6 @@ module crush_rib(p) {
       translate([0, 0, disp_z0]) cylinder(r = r, h = top - disp_z0 - 1.5, $fn = 16);
       translate([0, 0, top - 0.01]) cylinder(r = 0.05, h = 0.01, $fn = 4);
     }
-}
-
-// Spring finger: a pillar, then a thin leaf rising at 45° (prints without
-// supports) to a rounded nub at (x, y_tip) that stands spring_preload proud of
-// the display's back face. dir = +1 leans the leaf toward +Y, -1 toward -Y.
-module display_spring(x, y_tip, dir) {
-  zc = disp_z0 + spring_preload - 1.5;   // nub center (nub d = 3)
-  run = spring_l * cos(45);
-  zb = zc - run;
-  yb = y_tip - dir * run;
-  translate([x - spring_w / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(spring_w) {
-        translate([yb - 2.5, 0]) square([5, zb + spring_t / 2]);
-        hull() {
-          translate([yb, zb]) circle(d = spring_t, $fn = 16);
-          translate([y_tip, zc]) circle(d = spring_t, $fn = 16);
-        }
-        // teardrop nub: the sharp point underneath keeps it printable
-        // without supports (no flat ceiling anywhere)
-        hull() {
-          translate([y_tip, zc]) circle(d = 3, $fn = 24);
-          polygon([[y_tip - 0.5, zc - 1.6], [y_tip + 0.5, zc - 1.6], [y_tip, zc - 2.15]]);
-        }
-      }
 }
 
 module tub_cuts() {
