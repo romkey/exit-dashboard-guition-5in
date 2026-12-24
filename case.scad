@@ -60,7 +60,7 @@ bezel_t = 3;
 // Module outline, portrait (short side across)
 disp_w = 80;
 disp_h = 134;
-// Front of glass to the back face of the controller PCB (where the support posts press)
+// Front of glass to the back face of the controller PCB (where it sits on the screw posts)
 disp_t = 10;
 // Visible (active) area, portrait
 active_w = 64.8;
@@ -73,13 +73,21 @@ active_off_y = 0;
 // Clearance around the module in the pocket
 disp_gap = 0.5;
 
-/* [Display retention: no screws] */
-// Four rigid posts press the back of the display PCB, holding the glass just
-// under the bezel. How far the post tops stand proud of the PCB's nominal back
-// face (disp_t sets that face): a little interference so the display can't
-// rattle. If the bezel won't close, lower it; if the display moves, raise it.
-post_preload = 0.3;
-post_d = 6;
+/* [Display retention] */
+// Four posts behind the display, one under each of the PCB's mounting holes.
+// The display screws down onto them, so it can't bounce around even if the
+// fit isn't perfectly snug. Hole positions, measured from the module's center
+// (portrait: x across, y up). The defaults are a guess: measure yours.
+disp_holes = [[-34, -62], [34, -62], [-34, 62], [34, 62]];
+// How far the post tops stand proud of where disp_t puts the PCB's back face.
+// 0 puts the glass exactly against the bezel. Negative leaves a gap in front
+// of the glass, the screws still hold it. Positive makes the bezel press the glass.
+post_preload = 0;
+post_d = 7;
+// Display screws: M3. Pilot 2.5 for self-tapping, 4.0 for M3 heat-set inserts
+disp_pilot_d = 2.5;
+// Depth of the pilot hole in each post (screw length minus the PCB, plus a little)
+disp_pilot_depth = 8;
 // Corner guides: length of each leg along the display edges. Kept short so the
 // long edges stay clear for the plug in the UART port.
 guide_leg = 7;
@@ -238,10 +246,10 @@ module tub_internals() {
 
   display_guides();
 
-  // display support posts, 5 mm in from each corner of the module, pressing
-  // the PCB so the glass sits just under the bezel
-  for (sx = [-1, 1], y = [disp_y0 + 5, disp_y0 + disp_h - 5])
-    translate([sx * (disp_w / 2 - 6), y, 0]) cylinder(d = post_d, h = disp_z0 + post_preload);
+  // display posts under the PCB's mounting holes: the display screws down onto
+  // them, which also sets the glass just under the bezel
+  for (h = disp_holes)
+    translate([h[0], disp_cy + h[1], 0]) cylinder(d = post_d, h = disp_z0 + post_preload);
 
   // wall keyhole blocks
   // (tall enough to cover the pocket's pointed roof, see tub_cuts)
@@ -290,6 +298,11 @@ module tub_cuts() {
   // LED standoff pilot holes
   for (hx = led_hole_xs)
     translate([led_local_to_x(hx), led_y, back_t]) cylinder(d = led_pilot_d, h = tub_d);
+
+  // display screw pilot holes in the post tops
+  for (h = disp_holes)
+    translate([h[0], disp_cy + h[1], disp_z0 + post_preload - disp_pilot_depth])
+      cylinder(d = disp_pilot_d, h = disp_pilot_depth + 1);
 
   // bezel screw pilot holes
   for (p = bezel_screws) translate([p[0], p[1], back_t]) cylinder(d = bezel_pilot_d, h = tub_d);

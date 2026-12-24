@@ -39,11 +39,11 @@ Every variant leaves 17 mm behind the display for cables. A notch in the LED cha
 
 ## Holding the display
 
-The display isn't screwed to anything. The tub holds it in place:
+The display screws down onto four posts in the tub, and the tub's guides locate it:
 
 - **Corner guides** at the four corners locate it side to side and up and down, and the LED chamber wall is the top stop. Each leg is only 7 mm long (`guide_leg`), so the long edges are clear between the corners for the UART plug and its wires.
 - **Crush ribs** on every guide face reach 0.15 mm (`crush`) into the display's outline, so the edges are gripped with no play. If it's too tight to press in, lower `crush`. If it rattles, raise it.
-- **Four rigid posts** press the back of the display PCB 5 mm in from each corner, so the glass sits just under the bezel. Their tops stand 0.3 mm (`post_preload`) proud of where `disp_t` puts the PCB's back face, a little interference so the display can't rattle. If the bezel won't close flat, lower `post_preload`. If the display can move, raise it.
+- **Four screw posts** sit under the display PCB's mounting holes (`disp_holes`, measured from the module's center). Four M3 screws through the PCB hold it down, so it can't bounce around even if the fit isn't perfectly snug. The post tops set where the glass sits: with `post_preload` at 0 it touches the bezel. A negative value leaves a gap in front of the glass, and the screws still hold it.
 
 | Standard tub | Narrow tub | Slim tub |
 |---|---|---|
@@ -79,6 +79,7 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 ## Hardware
 
 - 4 × M3 × 8 countersunk screws: bezel to tub (2.5 mm pilot holes for self-tapping; set `bezel_pilot_d = 4.0` for heat-set inserts)
+- 4 × M3 × 8 screws: display PCB to its posts (2.5 mm pilot holes, 8 mm deep, for self-tapping; set `disp_pilot_d = 4.0` for heat-set inserts)
 - 2 × M2 × 6 screws: LED bar to its standoffs (1.7 mm pilot; set `led_pilot_d = 3.2` for inserts). Both LED bars have M2 holes.
 - 2 wall screws for the keyholes, 90 mm apart: heads under 8.5 mm wide and at most 3 mm thick, with about 2 mm of shank showing under the head
 - 1 zip tie for USB cable strain relief
@@ -88,7 +89,7 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 1. Screw the LED bar, LEDs facing forward, onto the two standoffs in the top chamber. Its PCB sits at about the middle of the case's depth, about 12 mm behind the lens, which gives the light room to diffuse. The chamber is walled off, so LED light doesn't leak into the grills.
 2. Run the LED bar cable through the notch in the chamber wall below its JST connector (there's a mirrored notch on the other side, for when the bar is flipped) to the display's UART port.
 3. Plug in the USB-C cable, lay it down through the cavity behind the display, and drop it into the slot at the bottom center of the tub. Zip tie it to the two posts next to the slot.
-4. Press the display into the corner guides, glass facing forward, so the crush ribs grip its edges. The posts behind it hold it up against the bezel. No screws go into the display.
+4. Press the display into the corner guides, glass facing forward, so the crush ribs grip its edges and its mounting holes line up with the posts. Screw it down with the four M3 screws.
 5. Screw the bezel on. It closes the top of the cable slot.
 6. Hang the case on the keyholes. The cable exits from the bottom center and runs straight down.
 
@@ -96,7 +97,8 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 
 The display's mechanical drawing isn't published, so a few numbers are assumptions. They are all parameters at the top of `case.scad` and can be changed in the OpenSCAD Customizer.
 
-- **`disp_t`** (10 mm): distance from the front of the glass to the back face of the controller PCB, where the support posts press. The posts are rigid, so this sets how snug the display is. Measure your module and set `disp_t` to match. `post_preload` (0.3 mm) then adds a little interference on top.
+- **`disp_t`** (10 mm): distance from the front of the glass to the back face of the controller PCB, where it sits on the screw posts. This sets the post height, so it sets where the glass ends up. Measure your module and set `disp_t` to match.
+- **`disp_holes`** (±34, ±62 mm from the module's center): positions of the display PCB's mounting holes. These are a guess. Measure your board and set them before printing, or the screws won't line up.
 - **`active_off_x` / `active_off_y`** (0): offset of the visible area from the center of the module outline. Measure it on your module, or the window will be off-center.
 - **Module outline** 134 × 80 mm and **active area** 108 × 64.8 mm come from vendor listings.
 - **`led_flip`**: set it if you mount the LED bar rotated 180°, with the JST connector on the right.
