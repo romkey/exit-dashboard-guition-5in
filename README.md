@@ -43,7 +43,7 @@ The display screws down onto four posts in the tub, and the tub's guides locate 
 
 - **Corner guides** at the four corners locate it side to side and up and down, and the LED chamber wall is the top stop. Each leg is only 7 mm long (`guide_leg`), so the long edges are clear between the corners for the UART plug and its wires.
 - **Crush ribs** on every guide face reach 0.15 mm (`crush`) into the display's outline, so the edges are gripped with no play. If it's too tight to press in, lower `crush`. If it rattles, raise it.
-- **Four screw posts** sit under the display PCB's mounting holes (`disp_holes`, measured from the module's center). Four M3 screws through the PCB hold it down, so it can't bounce around even if the fit isn't perfectly snug. The post tops set where the glass sits: with `post_preload` at 0 it touches the bezel. A negative value leaves a gap in front of the glass, and the screws still hold it.
+- **Four screw posts** sit under the display PCB's mounting holes (`disp_holes`: a 128 × 74 mm pattern on the corner ears, from Guition's spec sheet). Four M3 screws through the PCB hold it down, so it can't bounce around even if the fit isn't perfectly snug. The post tops set where the glass sits: with `post_preload` at 0 it touches the bezel. A negative value leaves a gap in front of the glass, and the screws still hold it.
 
 | Standard tub | Narrow tub | Slim tub |
 |---|---|---|
@@ -95,12 +95,11 @@ Neither piece needs supports, so leave support generation off. Every overhang is
 
 ## Check these before printing
 
-The display's mechanical drawing isn't published, so a few numbers are assumptions. They are all parameters at the top of `case.scad` and can be changed in the OpenSCAD Customizer.
+Guition's spec sheet gives the outline and mounting holes but not the thickness or where the visible area sits, so a few numbers are assumptions. They are all parameters at the top of `case.scad` and can be changed in the OpenSCAD Customizer.
 
 - **`disp_t`** (10 mm): distance from the front of the glass to the back face of the controller PCB, where it sits on the screw posts. This sets the post height, so it sets where the glass ends up. Measure your module and set `disp_t` to match.
-- **`disp_holes`** (±34, ±62 mm from the module's center): positions of the display PCB's mounting holes. These are a guess. Measure your board and set them before printing, or the screws won't line up.
 - **`active_off_x` / `active_off_y`** (0): offset of the visible area from the center of the module outline. Measure it on your module, or the window will be off-center.
-- **Module outline** 134 × 80 mm and **active area** 108 × 64.8 mm come from vendor listings.
+- **Module outline** 134 × 80 mm, **active area** 108 × 64.8 mm and the **mounting holes** (M3, 128 × 74 mm apart) come from [Guition's spec sheet](https://www.guition.com/-download).
 - **`led_flip`**: set it if you mount the LED bar rotated 180°, with the JST connector on the right.
 
 The LED bar dimensions (board outline, M2 hole positions, LED and connector positions) come from the boards' KiCad files: exit-poll `led-bar.kicad_pcb` v0.2.0, and lightr `hw/10x54 - 9 - 2020/led-bar.kicad_pcb` v1.0. The height of the lightr bar's JST-PH connector isn't in the file. The mock-up assumes 4.8 mm, and the notch is open to the rim either way.

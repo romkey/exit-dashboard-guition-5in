@@ -76,9 +76,10 @@ disp_gap = 0.5;
 /* [Display retention] */
 // Four posts behind the display, one under each of the PCB's mounting holes.
 // The display screws down onto them, so it can't bounce around even if the
-// fit isn't perfectly snug. Hole positions, measured from the module's center
-// (portrait: x across, y up). The defaults are a guess: measure yours.
-disp_holes = [[-34, -62], [34, -62], [-34, 62], [34, 62]];
+// fit isn't perfectly snug. Hole positions from the module's center (portrait:
+// x across, y up). From Guition's spec sheet: M3 holes (3.2 mm) on a
+// 128 x 74 mm pattern, on the corner ears of the 134 x 80 mm outline.
+disp_holes = [[-37, -64], [37, -64], [-37, 64], [37, 64]];
 // How far the post tops stand proud of where disp_t puts the PCB's back face.
 // 0 puts the glass exactly against the bezel. Negative leaves a gap in front
 // of the glass, the screws still hold it. Positive makes the bezel press the glass.
